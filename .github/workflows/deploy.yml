@@ -10,7 +10,7 @@ jobs:
 
     steps:
       - name: Checkout latest code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build Docker image on Pi
         run: docker build -t volleyplus-api:latest .
