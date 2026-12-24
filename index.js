@@ -1,27 +1,31 @@
 require('dotenv').config();
-const express = require('express');
 const { Pool } = require('pg');
+const { createApp } = require('./src/app');
+const { loadConfig } = require('./src/config');
 
-const app = express();
-app.use(express.json());
-
-const pool = new Pool({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT || 5432,
-  max: 10
+const config = loadConfig();
+const pool = new Pool(config.database);
+const app = createApp({ pool, authConfig: config.auth });
+const port = config.port;
+const server = app.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
 });
 
-app.get('/', async (req, res) => {
-  try {
-    const result = await pool.query('SELECT NOW()');
-    res.json({ status: 'API Live on Pi!', dbTime: result.rows[0] });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+async function shutdown(signal) {
+  console.log(`${signal} received; shutting down`);
+  server.close(async (error) => {
+    if (error) {
+      console.error(error);
+      process.exitCode = 1;
+    }
+    try {
+      await pool.end();
+    } catch (poolError) {
+      console.error(poolError);
+      process.exitCode = 1;
+    }
+  });
+}
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

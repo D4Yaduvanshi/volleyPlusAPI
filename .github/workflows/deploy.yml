@@ -21,15 +21,32 @@ jobs:
           docker rm volleyplus-api || true
 
       - name: Run new container
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          AUTH_ACCESS_SECRET: ${{ secrets.AUTH_ACCESS_SECRET }}
+          AUTH_REFRESH_SECRET: ${{ secrets.AUTH_REFRESH_SECRET }}
+          OTP_HASH_SECRET: ${{ secrets.OTP_HASH_SECRET }}
+          GOOGLE_CLIENT_IDS: ${{ secrets.GOOGLE_CLIENT_IDS }}
+          META_WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.META_WHATSAPP_PHONE_NUMBER_ID }}
+          META_WHATSAPP_ACCESS_TOKEN: ${{ secrets.META_WHATSAPP_ACCESS_TOKEN }}
+          META_GRAPH_API_VERSION: ${{ vars.META_GRAPH_API_VERSION }}
+          META_WHATSAPP_OTP_TEMPLATE_NAME: ${{ vars.META_WHATSAPP_OTP_TEMPLATE_NAME }}
+          META_WHATSAPP_OTP_TEMPLATE_LANGUAGE: ${{ vars.META_WHATSAPP_OTP_TEMPLATE_LANGUAGE }}
         run: |
           docker run -d \
             --name volleyplus-api \
             --restart unless-stopped \
             -p 3000:3000 \
-            -e DB_HOST=${{ secrets.DB_HOST }} \
-            -e DB_USER=${{ secrets.DB_USER }} \
-            -e DB_PASSWORD=${{ secrets.DB_PASSWORD }} \
-            -e DB_NAME=${{ secrets.DB_NAME }} \
+            -e DB_HOST -e DB_PORT -e DB_USER -e DB_PASSWORD -e DB_NAME \
+            -e AUTH_ACCESS_SECRET -e AUTH_REFRESH_SECRET -e OTP_HASH_SECRET \
+            -e GOOGLE_CLIENT_IDS \
+            -e META_WHATSAPP_PHONE_NUMBER_ID -e META_WHATSAPP_ACCESS_TOKEN \
+            -e META_GRAPH_API_VERSION -e META_WHATSAPP_OTP_TEMPLATE_NAME \
+            -e META_WHATSAPP_OTP_TEMPLATE_LANGUAGE \
             volleyplus-api:latest
 
       - name: Clean up unused images
